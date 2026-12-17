@@ -7,7 +7,7 @@
  * - 日後更新前端程式碼時，請務必遞增下方 CACHE_VERSION 版本號。
  */
 
-const CACHE_VERSION = 'eyepatchpal-v3.0.0';
+const CACHE_VERSION = 'eyepatchpal-v3.0.1';
 
 const CORE_ASSETS = [
   './',
