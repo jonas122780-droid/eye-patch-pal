@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FAF8F5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="亮眼小隊" />
+  <title>亮眼小隊 — 兒童視力矯正與雙眼遮蓋紀錄</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 頂部導覽列 -->
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 28" width="34" height="20" fill="none">
+            <rect x="2" y="4" width="18" height="20" rx="8" stroke="#4A90E2" stroke-width="3" fill="#EDF4FC" />
+            <rect x="28" y="4" width="18" height="20" rx="8" stroke="#F5A623" stroke-width="3" fill="#FEF5E6" />
+            <path d="M20 13 C22 11, 26 11, 28 13" stroke="#5D554B" stroke-width="3" stroke-linecap="round" />
+            <circle cx="11" cy="14" r="3" fill="#4A90E2" />
+            <circle cx="37" cy="14" r="3" fill="#F5A623" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">亮眼小隊</h1>
+          <p class="brand-sub" id="headerChildSubtitle">寶貝的每日護眼任務</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="status-pill status-offline" id="syncStatusPill" title="點擊立即同步或開啟同步設定">
+          <span class="status-dot"></span><span id="syncStatusText">單機模式</span>
+        </button>
+        <button type="button" class="icon-btn" id="openSettingsBtn" aria-label="開啟設定與雲端同步" title="設定與同步">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="app-main">
+      <!-- ==================== 頁籤 1：遮眼計時 ==================== -->
+      <section id="tab-timer" class="tab-panel active" aria-labelledby="nav-btn-timer">
+        <!-- 今日電量與本週星星卡片 -->
+        <div class="card progress-card">
+          <div class="progress-card-top">
+            <div>
+              <span class="date-label" id="todayDateLabel">載入中...</span>
+              <h2 class="card-title">今日雙眼充電進度</h2>
+            </div>
+            <div class="weekly-star-badge" aria-label="本週累積星星數">
+              <span class="star-icon" aria-hidden="true">⭐</span>
+              <div class="star-info">
+                <span class="star-count" id="weeklyStarCount">0</span>
+                <span class="star-caption">本週星星</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 左眼電量條 -->
+          <div class="battery-row" id="leftBatteryRow">
+            <div class="battery-header">
+              <span class="battery-label">
+                <span class="eye-dot eye-dot-left"></span>
+                遮住左眼 <small>（訓練右眼）</small>
+              </span>
+              <span class="battery-value" id="leftProgressText">0 / 120 分鐘</span>
+            </div>
+            <div class="battery-shell" role="progressbar" id="leftBatteryBar" aria-valuemin="0" aria-valuemax="120" aria-valuenow="0">
+              <div class="battery-fill battery-fill-left" id="leftBatteryFill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- 右眼電量條 -->
+          <div class="battery-row" id="rightBatteryRow">
+            <div class="battery-header">
+              <span class="battery-label">
+                <span class="eye-dot eye-dot-right"></span>
+                遮住右眼 <small>（訓練左眼）</small>
+              </span>
+              <span class="battery-value" id="rightProgressText">0 / 120 分鐘</span>
+            </div>
+            <div class="battery-shell" role="progressbar" id="rightBatteryBar" aria-valuemin="0" aria-valuemax="120" aria-valuenow="0">
+              <div class="battery-fill battery-fill-right" id="rightBatteryFill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="all-done-banner hidden" id="allDoneBanner">
+            🎉 太棒了！今日雙眼遮蓋目標皆已達標！
+          </div>
+        </div>
+
+        <!-- 防呆選眼區塊（未計時時顯示） -->
+        <div class="card selector-card" id="eyeSelectorSection">
+          <div class="section-head">
+            <h2 class="card-title">開始本次遮眼計時</h2>
+            <p class="orientation-hint">
+              👓 <strong>孩子視角（戴上眼鏡的方向）</strong>：圖示左鏡片為左眼、右鏡片為右眼
+            </p>
+          </div>
+
+          <div class="eye-button-grid">
+            <!-- 按鈕 A：遮住左眼（訓右眼） -->
+            <button type="button" class="eye-choice-btn eye-choice-left" id="startLeftEyeBtn" data-eye="left">
+              <span class="recommend-badge hidden" id="recommendLeftBadge">推薦先遮這眼</span>
+              <div class="glasses-svg-wrap" aria-hidden="true">
+                <svg viewBox="0 0 140 62" class="glasses-svg" fill="none">
+                  <!-- 鏡腳 -->
+                  <path d="M6 26 L16 26" stroke="#5D554B" stroke-width="4" stroke-linecap="round" />
+                  <path d="M124 26 L134 26" stroke="#5D554B" stroke-width="4" stroke-linecap="round" />
+                  <!-- 鼻樑 -->
+                  <path d="M62 28 C66 22, 74 22, 78 28" stroke="#5D554B" stroke-width="4" stroke-linecap="round" />
+                  <!-- 左鏡片（遮蓋） -->
+                  <rect x="16" y="10" width="46" height="40" rx="14" fill="#4A90E2" stroke="#2F6DB8" stroke-width="3.5" />
+                  <path d="M26 20 L52 40 M52 20 L26 40" stroke="#FFFFFF" stroke-opacity="0.32" stroke-width="3" stroke-linecap="round" />
+                  <text x="39" y="36" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="700">遮左</text>
+                  <!-- 右鏡片（訓練／開放） -->
+                  <rect x="78" y="10" width="46" height="40" rx="14" fill="#FFFFFF" stroke="#5D554B" stroke-width="3.5" />
+                  <circle cx="101" cy="27" r="7" fill="#FEF5E6" stroke="#F5A623" stroke-width="2" />
+                  <circle cx="101" cy="27" r="3" fill="#2D2A26" />
+                  <text x="101" y="45" text-anchor="middle" fill="#6E665C" font-size="10" font-weight="700">右眼看</text>
+                </svg>
+              </div>
+              <span class="eye-btn-title">遮住左眼</span>
+              <span class="eye-btn-sub">訓練右眼</span>
+            </button>
+
+            <!-- 按鈕 B：遮住右眼（訓左眼） -->
+            <button type="button" class="eye-choice-btn eye-choice-right" id="startRightEyeBtn" data-eye="right">
+              <span class="recommend-badge hidden" id="recommendRightBadge">推薦先遮這眼</span>
+              <div class="glasses-svg-wrap" aria-hidden="true">
+                <svg viewBox="0 0 140 62" class="glasses-svg" fill="none">
+                  <!-- 鏡腳 -->
+                  <path d="M6 26 L16 26" stroke="#5D554B" stroke-width="4" stroke-linecap="round" />
+                  <path d="M124 26 L134 26" stroke="#5D554B" stroke-width="4" stroke-linecap="round" />
+                  <!-- 鼻樑 -->
+                  <path d="M62 28 C66 22, 74 22, 78 28" stroke="#5D554B" stroke-width="4" stroke-linecap="round" />
+                  <!-- 左鏡片（訓練／開放） -->
+                  <rect x="16" y="10" width="46" height="40" rx="14" fill="#FFFFFF" stroke="#5D554B" stroke-width="3.5" />
+                  <circle cx="39" cy="27" r="7" fill="#EDF4FC" stroke="#4A90E2" stroke-width="2" />
+                  <circle cx="39" cy="27" r="3" fill="#2D2A26" />
+                  <text x="39" y="45" text-anchor="middle" fill="#6E665C" font-size="10" font-weight="700">左眼看</text>
+                  <!-- 右鏡片（遮蓋） -->
+                  <rect x="78" y="10" width="46" height="40" rx="14" fill="#F5A623" stroke="#C97E0B" stroke-width="3.5" />
+                  <path d="M88 20 L114 40 M114 20 L88 40" stroke="#FFFFFF" stroke-opacity="0.32" stroke-width="3" stroke-linecap="round" />
+                  <text x="101" y="36" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="700">遮右</text>
+                </svg>
+              </div>
+              <span class="eye-btn-title">遮住右眼</span>
+              <span class="eye-btn-sub">訓練左眼</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 進行中計時器卡片（計時中或暫停中顯示） -->
+        <div class="card active-timer-card hidden" id="activeTimerSection">
+          <div class="timer-top-bar">
+            <span class="timer-eye-badge" id="activeEyeBadge">遮住左眼（訓練右眼）</span>
+            <span class="timer-state-badge" id="timerStateBadge">
+              <span class="pulse-dot"></span>計時中
+            </span>
+          </div>
+
+          <div class="timer-display-wrap">
+            <div class="timer-clock" id="timerClockDisplay" aria-live="off">00:00:00</div>
+            <div class="timer-meta">
+              <span id="timerStartMeta">開始時間：--:--</span>
+              <span id="timerPausedMeta" class="hidden">已暫停累計：0 秒</span>
+              <span id="timerDeviceMeta" class="hidden">📱 操作裝置：家長手機</span>
+            </div>
+          </div>
+
+          <div class="nap-reminder" role="note">
+            💡 孩子睡午覺時請按暫停，僅計算清醒有效時間
+          </div>
+
+          <div class="timer-controls">
+            <button type="button" class="btn btn-secondary btn-lg" id="pauseResumeBtn">
+              ⏸ 暫停計時
+            </button>
+            <button type="button" class="btn btn-success btn-lg" id="finishTimerBtn">
+              ✅ 結束並紀錄
+            </button>
+          </div>
+
+          <div class="timer-cancel-row">
+            <button type="button" class="btn-text-danger" id="discardTimerBtn">
+              放棄本次計時（不儲存）
+            </button>
+            <div class="inline-confirm hidden" id="discardConfirmBox">
+              <span>確定要放棄本次計時嗎？</span>
+              <button type="button" class="btn btn-danger btn-sm" id="confirmDiscardBtn">確認放棄</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="cancelDiscardBtn">取消</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 遮眼統計圖表與歷次紀錄列表（含日期區間篩選） -->
+        <div class="card logs-card">
+          <div class="logs-header">
+            <div>
+              <h2 class="card-title">📊 遮眼統計與歷次紀錄</h2>
+              <p class="logs-sub" id="timerStatsRangeDesc">篩選區間：當日</p>
+            </div>
+            <button type="button" class="btn btn-outline-primary" id="openManualLogBtn">
+              ＋ 手動補登紀錄
+            </button>
+          </div>
+
+          <!-- 日期篩選列 -->
+          <div class="range-pills" id="logFilterPills" role="tablist" aria-label="遮眼紀錄日期篩選">
+            <button type="button" class="range-pill active" data-filter="today">當日</button>
+            <button type="button" class="range-pill" data-filter="7d">近 7 日</button>
+            <button type="button" class="range-pill" data-filter="30d">近一個月</button>
+            <button type="button" class="range-pill" data-filter="custom">特定區間</button>
+          </div>
+
+          <!-- 特定區間日期選擇器（點選「特定區間」時展開） -->
+          <div class="custom-range-row hidden" id="logCustomRangeRow">
+            <div class="form-group">
+              <label class="form-label" for="logFilterStartInput">起始日期</label>
+              <input type="date" id="logFilterStartInput" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="logFilterEndInput">結束日期</label>
+              <input type="date" id="logFilterEndInput" class="form-input" />
+            </div>
+          </div>
+
+          <!-- 區間左右眼日均統計 -->
+          <div class="metrics-grid timer-avg-grid">
+            <div class="metric-tile metric-left">
+              <span class="metric-label" id="timerLeftAvgLabel">遮左眼日均（訓右眼）</span>
+              <strong class="metric-value" id="timerLeftAvg">0 分</strong>
+              <span class="metric-sub" id="timerLeftAvgHours">0.0 小時／天</span>
+            </div>
+            <div class="metric-tile metric-right">
+              <span class="metric-label" id="timerRightAvgLabel">遮右眼日均（訓左眼）</span>
+              <strong class="metric-value" id="timerRightAvg">0 分</strong>
+              <span class="metric-sub" id="timerRightAvgHours">0.0 小時／天</span>
+            </div>
+          </div>
+
+          <!-- 每日遮眼達標統計柱狀圖（連動日期篩選） -->
+          <div class="timer-chart-block">
+            <p class="logs-sub timer-chart-hint" id="dailyChartHint">虛線為每日目標分鐘數</p>
+            <div class="chart-empty hidden" id="dailyChartEmpty"></div>
+            <div class="chart-canvas-wrap">
+              <canvas id="dailyChartCanvas" aria-label="每日遮眼分鐘數柱狀圖"></canvas>
+            </div>
+          </div>
+
+          <!-- 歷次紀錄明細列表 -->
+          <div class="logs-divider">
+            <span class="logs-list-heading">遮眼紀錄明細</span>
+            <span class="logs-sub" id="todayLogsCountLabel">點擊任一筆紀錄可修改或刪除</span>
+          </div>
+          <div id="todayLogsList" class="logs-list"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 頁籤 2：看診紀錄（Milestone 2） ==================== -->
+      <section id="tab-clinic" class="tab-panel" aria-labelledby="nav-btn-clinic">
+        <!-- 頂部：距離下次回診倒數卡片 -->
+        <div class="card countdown-card" id="nextVisitCard">
+          <div class="countdown-empty" id="nextVisitEmpty">
+            <div class="countdown-empty-icon" aria-hidden="true">📅</div>
+            <div>
+              <h2 class="card-title">尚未設定下次回診日</h2>
+              <p class="countdown-sub">新增看診紀錄並填寫「下次回診日期」，即可顯示倒數並一鍵加入手機行事曆。</p>
+            </div>
+          </div>
+
+          <div class="countdown-active hidden" id="nextVisitActive">
+            <div class="countdown-top">
+              <div>
+                <span class="countdown-eyebrow">距離下次回診</span>
+                <div class="countdown-main-row">
+                  <span class="countdown-days" id="nextVisitCountdownText">還有 14 天</span>
+                </div>
+                <p class="countdown-date" id="nextVisitDateText">2026年12月31日 (四)</p>
+              </div>
+              <button type="button" class="btn btn-primary btn-ics" id="exportIcsBtn">
+                📅 加入手機行事曆
+              </button>
+            </div>
+            <p class="countdown-advice hidden" id="nextVisitAdvicePreview"></p>
+          </div>
+        </div>
+
+        <!-- 歷次看診紀錄時間軸 -->
+        <div class="card clinic-list-card">
+          <div class="logs-header">
+            <div>
+              <h2 class="card-title">歷次看診紀錄</h2>
+              <p class="logs-sub" id="clinicVisitsCountLabel">點擊任一筆紀錄可查看完整度數或編輯</p>
+            </div>
+            <button type="button" class="btn btn-outline-primary" id="openAddClinicBtn">
+              ＋ 新增看診紀錄
+            </button>
+          </div>
+
+          <div id="clinicVisitsList" class="timeline-list"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 頁籤 3：簡報備份（Milestone 2 醫師 10 秒簡報） ==================== -->
+      <section id="tab-report" class="tab-panel" aria-labelledby="nav-btn-report">
+        <!-- 醫師 10 秒簡報卡片 -->
+        <div class="card brief-card">
+          <div class="brief-header">
+            <div>
+              <span class="date-label" id="reportRangeDesc">統計區間：載入中...</span>
+              <h2 class="card-title">🩺 醫師 10 秒簡報</h2>
+            </div>
+          </div>
+
+          <!-- 區間快速切換 -->
+          <div class="range-pills" id="reportRangePills" role="tablist" aria-label="統計區間切換">
+            <button type="button" class="range-pill active" data-range="since_last_visit">上次看診至今</button>
+            <button type="button" class="range-pill" data-range="7d">近 7 天</button>
+            <button type="button" class="range-pill" data-range="30d">近 30 天</button>
+            <button type="button" class="range-pill" data-range="60d">近 60 天</button>
+          </div>
+
+          <!-- 4 項關鍵指標 -->
+          <div class="metrics-grid">
+            <div class="metric-tile metric-left">
+              <span class="metric-label">遮左眼日均（訓右眼）</span>
+              <strong class="metric-value" id="metricLeftAvg">0 分</strong>
+              <span class="metric-sub" id="metricLeftAvgHours">0.0 小時／天</span>
+            </div>
+            <div class="metric-tile metric-right">
+              <span class="metric-label">遮右眼日均（訓左眼）</span>
+              <strong class="metric-value" id="metricRightAvg">0 分</strong>
+              <span class="metric-sub" id="metricRightAvgHours">0.0 小時／天</span>
+            </div>
+            <div class="metric-tile metric-success">
+              <span class="metric-label">雙眼皆達標天數比例</span>
+              <strong class="metric-value" id="metricBothRate">0%</strong>
+              <span class="metric-sub" id="metricBothDays">0 / 0 天</span>
+            </div>
+            <div class="metric-tile metric-activities">
+              <span class="metric-label">最常用眼活動 Top 3</span>
+              <div class="top-activities-list" id="metricTopActivities">尚無活動紀錄</div>
+            </div>
+          </div>
+
+          <div class="brief-export-row">
+            <button type="button" class="btn btn-primary btn-full" id="exportSummaryCardBtn">
+              🖼️ 匯出看診摘要圖卡
+            </button>
+          </div>
+        </div>
+
+        <!-- 圖表：視力成長曲線 -->
+        <div class="card chart-card">
+          <div class="chart-card-head">
+            <h3 class="card-title">📈 視力成長曲線（戴鏡矯正視力）</h3>
+            <p class="logs-sub">追蹤歷次回診左右眼矯正視力變化</p>
+          </div>
+          <div class="chart-note hidden" id="vaChartNote"></div>
+          <div class="chart-empty hidden" id="vaChartEmpty"></div>
+          <div class="chart-canvas-wrap">
+            <canvas id="vaChartCanvas" aria-label="左右眼戴鏡矯正視力折線圖"></canvas>
+          </div>
+        </div>
+
+        <!-- 資料備份與還原（Milestone 4：Excel / JSON） -->
+        <div class="card backup-card">
+          <div class="chart-card-head">
+            <h3 class="card-title">💾 資料備份與還原</h3>
+            <p class="logs-sub">
+              支援匯出三工作表 Excel（遮眼紀錄／看診紀錄／系統設定）與完整 JSON，亦可隨時上傳還原。
+            </p>
+          </div>
+
+          <div class="backup-actions-grid">
+            <button type="button" class="btn btn-success" id="exportExcelBtn">
+              📊 匯出 Excel (.xlsx)
+            </button>
+            <button type="button" class="btn btn-secondary" id="exportJsonBtn">
+              📄 匯出 JSON (.json)
+            </button>
+          </div>
+
+          <div class="backup-import-row">
+            <input
+              type="file"
+              id="importBackupFileInput"
+              class="hidden"
+              accept=".xlsx,.xls,.json,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            />
+            <button type="button" class="btn btn-outline-primary btn-full" id="triggerImportFileBtn">
+              📥 匯入還原備份檔（支援 .xlsx / .json）
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 底部固定三頁籤導覽列 -->
+    <nav class="bottom-nav" aria-label="主要功能頁籤">
+      <button type="button" class="nav-item active" id="nav-btn-timer" data-tab="timer">
+        <span class="nav-icon" aria-hidden="true">⏱️</span>
+        <span class="nav-label">遮眼計時</span>
+      </button>
+      <button type="button" class="nav-item" id="nav-btn-clinic" data-tab="clinic">
+        <span class="nav-icon" aria-hidden="true">🩺</span>
+        <span class="nav-label">看診紀錄</span>
+      </button>
+      <button type="button" class="nav-item" id="nav-btn-report" data-tab="report">
+        <span class="nav-icon" aria-hidden="true">📈</span>
+        <span class="nav-label">簡報備份</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== 彈窗：結束計時 / 手動補登 / 編輯紀錄 ==================== -->
+  <div class="modal-backdrop hidden" id="logModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="logModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="logModalTitle">儲存本次遮眼紀錄</h3>
+        <button type="button" class="icon-btn modal-close-btn" id="closeLogModalBtn" aria-label="關閉視窗">✕</button>
+      </div>
+
+      <form id="patchingLogForm" class="modal-body" novalidate>
+        <input type="hidden" id="logIdInput" />
+        <input type="hidden" id="logModeInput" value="manual" />
+
+        <!-- 遮蓋眼別 -->
+        <div class="form-group">
+          <label class="form-label">遮蓋眼別</label>
+          <div class="segmented-control" role="radiogroup" aria-label="遮蓋眼別">
+            <label class="segment-option segment-left">
+              <input type="radio" name="patched_eye" value="left" checked />
+              <span>遮住左眼（訓右眼）</span>
+            </label>
+            <label class="segment-option segment-right">
+              <input type="radio" name="patched_eye" value="right" />
+              <span>遮住右眼（訓左眼）</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 日期與時間 -->
+        <div class="form-row-3">
+          <div class="form-group">
+            <label class="form-label" for="logDateInput">日期</label>
+            <input type="date" id="logDateInput" class="form-input" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="logStartTimeInput">開始時間</label>
+            <input type="time" id="logStartTimeInput" class="form-input" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="logEndTimeInput">結束時間</label>
+            <input type="time" id="logEndTimeInput" class="form-input" required />
+          </div>
+        </div>
+
+        <!-- 有效清醒分鐘數 -->
+        <div class="form-group">
+          <label class="form-label" for="logDurationInput">
+            有效清醒遮眼時間（分鐘）
+            <span class="label-hint">可依實際狀況微調，至少 1 分鐘</span>
+          </label>
+          <div class="duration-stepper">
+            <button type="button" class="stepper-btn" id="durationMinusBtn" aria-label="減少 5 分鐘">−5</button>
+            <input type="number" id="logDurationInput" class="form-input duration-input" min="1" max="720" step="1" required />
+            <button type="button" class="stepper-btn" id="durationPlusBtn" aria-label="增加 5 分鐘">+5</button>
+          </div>
+        </div>
+
+        <!-- 活動一鍵多選標籤 -->
+        <div class="form-group">
+          <label class="form-label">期間用眼活動（可複選）</label>
+          <div class="chip-group" id="activityChipsContainer">
+            <button type="button" class="chip-btn" data-activity="拼圖">🧩 拼圖</button>
+            <button type="button" class="chip-btn" data-activity="看繪本">📖 看繪本</button>
+            <button type="button" class="chip-btn" data-activity="畫畫／著色">🎨 畫畫／著色</button>
+            <button type="button" class="chip-btn" data-activity="積木／串珠">🧱 積木／串珠</button>
+            <button type="button" class="chip-btn" data-activity="看電視／平板">📺 看電視／平板</button>
+            <button type="button" class="chip-btn" data-activity="一般日常活動">🏠 一般日常活動</button>
+          </div>
+        </div>
+
+        <!-- 配合度單選 -->
+        <div class="form-group">
+          <label class="form-label">孩子配合度</label>
+          <div class="radio-pill-group" role="radiogroup" aria-label="孩子配合度">
+            <label class="radio-pill">
+              <input type="radio" name="cooperation" value="配合度高" checked />
+              <span>😊 配合度高</span>
+            </label>
+            <label class="radio-pill">
+              <input type="radio" name="cooperation" value="會偷看或拉扯" />
+              <span>👀 會偷看或拉扯</span>
+            </label>
+            <label class="radio-pill">
+              <input type="radio" name="cooperation" value="抗拒哭鬧" />
+              <span>😢 抗拒哭鬧</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 眼周皮膚狀態單選 -->
+        <div class="form-group">
+          <label class="form-label">眼周皮膚狀態</label>
+          <div class="radio-pill-group" role="radiogroup" aria-label="眼周皮膚狀態">
+            <label class="radio-pill">
+              <input type="radio" name="skin_status" value="正常" checked />
+              <span>✨ 正常</span>
+            </label>
+            <label class="radio-pill">
+              <input type="radio" name="skin_status" value="輕微泛紅" />
+              <span>🩹 輕微泛紅</span>
+            </label>
+            <label class="radio-pill">
+              <input type="radio" name="skin_status" value="明顯過敏" />
+              <span>⚠️ 明顯過敏</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 自由備註 -->
+        <div class="form-group">
+          <label class="form-label" for="logNotesInput">補充備註（選填）</label>
+          <textarea id="logNotesInput" class="form-textarea" rows="2" placeholder="例如：今天玩樂高很專心、中間喝水休息一下..."></textarea>
+        </div>
+
+        <!-- 編輯模式專用刪除區 -->
+        <div class="delete-zone hidden" id="editDeleteZone">
+          <button type="button" class="btn-text-danger" id="requestDeleteLogBtn">🗑️ 刪除此筆紀錄</button>
+          <div class="inline-confirm hidden" id="deleteLogConfirmBox">
+            <span>確定要刪除這筆紀錄？</span>
+            <button type="button" class="btn btn-danger btn-sm" id="confirmDeleteLogBtn">確認刪除</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="cancelDeleteLogBtn">取消</button>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="cancelLogModalBtn">取消</button>
+          <button type="submit" class="btn btn-primary" id="saveLogSubmitBtn">💾 儲存紀錄</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗：新增 / 編輯眼科看診紀錄 ==================== -->
+  <div class="modal-backdrop hidden" id="clinicModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="clinicModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="clinicModalTitle">新增眼科看診紀錄</h3>
+        <button type="button" class="icon-btn modal-close-btn" id="closeClinicModalBtn" aria-label="關閉視窗">✕</button>
+      </div>
+
+      <form id="clinicVisitForm" class="modal-body" novalidate>
+        <input type="hidden" id="clinicIdInput" />
+
+        <!-- 常用區塊（預設展開） -->
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="clinicVisitDateInput">看診日期 *</label>
+            <input type="date" id="clinicVisitDateInput" class="form-input" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="clinicNextVisitDateInput">下次回診日期</label>
+            <input type="date" id="clinicNextVisitDateInput" class="form-input" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="clinicNameInput">就診診所（選填）</label>
+          <input type="text" id="clinicNameInput" class="form-input" maxlength="40" placeholder="例如：台大醫院兒童眼科 / XX眼科診所" />
+        </div>
+
+        <div class="va-input-box">
+          <div class="va-box-title">戴鏡矯正視力（核心成長曲線指標）</div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="clinicVaRightCorrInput">
+                <span><span class="eye-dot eye-dot-right"></span> 右眼矯正視力</span>
+              </label>
+              <input type="text" inputmode="decimal" id="clinicVaRightCorrInput" class="form-input" placeholder="例如：0.6" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="clinicVaLeftCorrInput">
+                <span><span class="eye-dot eye-dot-left"></span> 左眼矯正視力</span>
+              </label>
+              <input type="text" inputmode="decimal" id="clinicVaLeftCorrInput" class="form-input" placeholder="例如：0.8" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="clinicVaRightUncorrInput">右眼裸視視力（選填）</label>
+            <input type="text" inputmode="decimal" id="clinicVaRightUncorrInput" class="form-input" placeholder="例如：0.4" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="clinicVaLeftUncorrInput">左眼裸視視力（選填）</label>
+            <input type="text" inputmode="decimal" id="clinicVaLeftUncorrInput" class="form-input" placeholder="例如：0.5" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">量測配合度</label>
+          <div class="radio-pill-group" role="radiogroup" aria-label="量測配合度">
+            <label class="radio-pill">
+              <input type="radio" name="clinic_cooperation" value="配合良好" checked />
+              <span>😊 配合良好</span>
+            </label>
+            <label class="radio-pill">
+              <input type="radio" name="clinic_cooperation" value="略分心" />
+              <span>🤔 略分心</span>
+            </label>
+            <label class="radio-pill">
+              <input type="radio" name="clinic_cooperation" value="抗拒不配合" />
+              <span>😢 抗拒不配合</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="clinicDoctorAdviceInput">醫師建議與處置內容</label>
+          <textarea id="clinicDoctorAdviceInput" class="form-textarea" rows="3" placeholder="例如：雙眼各維持每日遮蓋 2 小時，兩個月後散瞳複檢..."></textarea>
+        </div>
+
+        <!-- 進階區塊（預設摺疊，點擊展開） -->
+        <div class="collapsible-block">
+          <button type="button" class="collapsible-toggle" id="toggleClinicAdvancedBtn" aria-expanded="false" aria-controls="clinicAdvancedSection">
+            <span>🔬 驗光度數（選填）</span>
+            <span class="collapsible-right">
+              <span class="advanced-filled-badge hidden" id="clinicAdvancedBadge">已填寫</span>
+              <span class="collapsible-chevron" id="clinicAdvancedChevron">▾</span>
+            </span>
+          </button>
+
+          <div class="collapsible-body hidden" id="clinicAdvancedSection">
+            <label class="checkbox-row" for="clinicIsCycloplegicInput">
+              <input type="checkbox" id="clinicIsCycloplegicInput" />
+              <span>此次為散瞳驗光</span>
+            </label>
+
+            <div class="rx-eye-group">
+              <div class="rx-eye-title"><span class="eye-dot eye-dot-right"></span> 右眼驗光度數（OD）</div>
+              <div class="form-row-3-equal">
+                <div class="form-group">
+                  <label class="form-label" for="clinicRxRightMyopia">近視</label>
+                  <input type="text" id="clinicRxRightMyopia" class="form-input" placeholder="如 100" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="clinicRxRightHyperopia">遠視</label>
+                  <input type="text" id="clinicRxRightHyperopia" class="form-input" placeholder="如 350" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="clinicRxRightAstigmatism">散光</label>
+                  <input type="text" id="clinicRxRightAstigmatism" class="form-input" placeholder="如 175" />
+                </div>
+              </div>
+            </div>
+
+            <div class="rx-eye-group">
+              <div class="rx-eye-title"><span class="eye-dot eye-dot-left"></span> 左眼驗光度數（OS）</div>
+              <div class="form-row-3-equal">
+                <div class="form-group">
+                  <label class="form-label" for="clinicRxLeftMyopia">近視</label>
+                  <input type="text" id="clinicRxLeftMyopia" class="form-input" placeholder="如 50" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="clinicRxLeftHyperopia">遠視</label>
+                  <input type="text" id="clinicRxLeftHyperopia" class="form-input" placeholder="如 275" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="clinicRxLeftAstigmatism">散光</label>
+                  <input type="text" id="clinicRxLeftAstigmatism" class="form-input" placeholder="如 125" />
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="clinicStereopsisInput">立體感檢查結果（選填）</label>
+              <input type="text" id="clinicStereopsisInput" class="form-input" placeholder="例如：通過 / 400秒角 / 尚待加強" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 編輯模式專用刪除區 -->
+        <div class="delete-zone hidden" id="clinicEditDeleteZone">
+          <button type="button" class="btn-text-danger" id="requestDeleteClinicBtn">🗑️ 刪除此筆看診紀錄</button>
+          <div class="inline-confirm hidden" id="deleteClinicConfirmBox">
+            <span>確定要刪除這筆看診紀錄？</span>
+            <button type="button" class="btn btn-danger btn-sm" id="confirmDeleteClinicBtn">確認刪除</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="cancelDeleteClinicBtn">取消</button>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="cancelClinicModalBtn">取消</button>
+          <button type="submit" class="btn btn-primary" id="saveClinicSubmitBtn">💾 儲存看診紀錄</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗：設定與雲端同步（Milestone 3） ==================== -->
+  <div class="modal-backdrop hidden" id="settingsModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="settingsModalTitle">設定與雙裝置同步</h3>
+        <button type="button" class="icon-btn modal-close-btn" id="closeSettingsModalBtn" aria-label="關閉設定">✕</button>
+      </div>
+
+      <form id="settingsForm" class="modal-body" novalidate>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="settingChildName">寶貝稱呼</label>
+            <input type="text" id="settingChildName" class="form-input" maxlength="20" placeholder="例如：小寶" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="settingDeviceLabel">本機裝置稱呼</label>
+            <input type="text" id="settingDeviceLabel" class="form-input" maxlength="20" placeholder="例如：爸爸手機" required />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="settingLeftTarget">遮左眼每日目標（分）</label>
+            <input type="number" id="settingLeftTarget" class="form-input" min="10" max="720" step="5" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="settingRightTarget">遮右眼每日目標（分）</label>
+            <input type="number" id="settingRightTarget" class="form-input" min="10" max="720" step="5" required />
+          </div>
+        </div>
+
+        <!-- 雲端同步設定區（Google Apps Script） -->
+        <div class="sync-config-box">
+          <div class="sync-box-head">
+            <span class="sync-box-title">☁️ Google 試算表雙裝置同步</span>
+            <span class="sync-last-time" id="lastSyncTimeText">尚未同步</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="settingGasUrl">
+              Google Apps Script 網址
+              <span class="label-hint">留空即為單機模式</span>
+            </label>
+            <input
+              type="url"
+              id="settingGasUrl"
+              class="form-input"
+              placeholder="https://script.google.com/macros/s/.../exec"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="settingFamilyPin">家庭 PIN 碼</label>
+            <div class="pin-input-row">
+              <input
+                type="password"
+                id="settingFamilyPin"
+                class="form-input"
+                placeholder="與 Code.gs 中的 FAMILY_PIN 一致"
+                autocomplete="off"
+              />
+              <button type="button" class="btn btn-secondary btn-pin-toggle" id="togglePinVisibilityBtn">
+                顯示
+              </button>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-outline-primary btn-full" id="testAndSyncBtn">
+            🔄 測試連線並立即同步
+          </button>
+
+          <div class="sync-feedback hidden" id="syncTestFeedback" role="status"></div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="cancelSettingsBtn">取消</button>
+          <button type="submit" class="btn btn-primary">💾 儲存設定</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗：看診摘要圖卡預覽與下載／分享 ==================== -->
+  <div class="modal-backdrop hidden" id="summaryCardModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="summaryCardModalTitle">
+    <div class="modal-sheet modal-sheet-summary">
+      <div class="modal-header">
+        <h3 class="modal-title" id="summaryCardModalTitle">🖼️ 看診摘要圖卡預覽</h3>
+        <button type="button" class="icon-btn modal-close-btn" id="closeSummaryCardModalBtn" aria-label="關閉視窗">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="summary-preview-frame">
+          <img id="summaryCardPreviewImg" class="summary-preview-img" alt="視力矯正回診摘要圖卡預覽" />
+        </div>
+        <p class="summary-preview-tip">
+          💡 手機若無法直接下載，可長按上方圖片儲存至相簿
+        </p>
+
+        <div class="summary-modal-actions" id="summaryCardActionsRow">
+          <button type="button" class="btn btn-primary" id="downloadSummaryCardBtn">
+            ⬇️ 下載圖片
+          </button>
+          <button type="button" class="btn btn-success hidden" id="shareSummaryCardBtn">
+            📤 分享／存至相簿
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗：匯入備份預覽與還原模式選擇（Milestone 4） ==================== -->
+  <div class="modal-backdrop hidden" id="importPreviewModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="importPreviewTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="importPreviewTitle">📥 備份檔案匯入預覽</h3>
+        <button type="button" class="icon-btn modal-close-btn" id="closeImportModalBtn" aria-label="關閉視窗">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="import-summary-box">
+          <div class="import-file-name" id="importFileNameText">視力矯正紀錄.xlsx</div>
+          <div class="import-counts-grid">
+            <div class="import-count-item">
+              <span class="import-count-label">偵測到遮眼紀錄</span>
+              <strong class="import-count-num" id="importLogsCountText">0 筆</strong>
+            </div>
+            <div class="import-count-item">
+              <span class="import-count-label">偵測到看診紀錄</span>
+              <strong class="import-count-num" id="importVisitsCountText">0 筆</strong>
+            </div>
+          </div>
+          <p class="import-settings-note" id="importSettingsNote"></p>
+        </div>
+
+        <div class="restore-mode-stack">
+          <button type="button" class="restore-option-btn restore-option-merge" id="confirmImportMergeBtn">
+            <span class="restore-opt-title">✨ 智慧合併（推薦）</span>
+            <span class="restore-opt-desc">依紀錄 ID 與最後更新時間保留較新版本，合併後自動同步至雲端。</span>
+          </button>
+
+          <button type="button" class="restore-option-btn restore-option-overwrite" id="requestImportOverwriteBtn">
+            <span class="restore-opt-title">⚠️ 完全覆蓋本地並同步雲端</span>
+            <span class="restore-opt-desc">以本檔案完全取代本地紀錄；若已連線 GAS，將同步覆寫雲端試算表。</span>
+          </button>
+
+          <div class="inline-confirm hidden" id="importOverwriteConfirmBox">
+            <span>確定要以備份檔完全覆蓋現有資料嗎？此動作無法復原。</span>
+            <button type="button" class="btn btn-danger btn-sm" id="confirmImportOverwriteBtn">確認完全覆蓋</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="cancelImportOverwriteBtn">取消</button>
+          </div>
+        </div>
+
+        <div class="modal-footer-single">
+          <button type="button" class="btn btn-ghost btn-full" id="cancelImportModalBtn">取消匯入</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 幼兒正向激勵動畫覆蓋層 ==================== -->
+  <div class="celebration-backdrop hidden" id="celebrationOverlay" role="dialog" aria-modal="true" aria-labelledby="celebrationTitle">
+    <div class="celebration-card" id="celebrationCard">
+      <div class="confetti-burst" aria-hidden="true">
+        <span class="sparkle s1">⭐</span>
+        <span class="sparkle s2">✨</span>
+        <span class="sparkle s3">🌟</span>
+        <span class="sparkle s4">💫</span>
+        <span class="sparkle s5">⭐</span>
+        <span class="sparkle s6">✨</span>
+      </div>
+
+      <div class="celebration-hero" aria-hidden="true">
+        <svg viewBox="0 0 120 120" width="110" height="110" fill="none">
+          <circle cx="60" cy="60" r="54" fill="#FFF4D6" stroke="#F5A623" stroke-width="4" />
+          <path d="M60 18 L70 44 L98 46 L76 64 L83 91 L60 76 L37 91 L44 64 L22 46 L50 44 Z" fill="#FFD147" stroke="#E08E0B" stroke-width="3" stroke-linejoin="round" />
+          <circle cx="51" cy="56" r="3.5" fill="#2D2A26" />
+          <circle cx="69" cy="56" r="3.5" fill="#2D2A26" />
+          <path d="M51 66 Q60 74 69 66" stroke="#2D2A26" stroke-width="3" stroke-linecap="round" fill="none" />
+        </svg>
+      </div>
+
+      <h2 class="celebration-title" id="celebrationTitle">眼睛充飽電！⚡</h2>
+      <p class="celebration-message" id="celebrationMessage">
+        太棒了！完成本次遮眼任務，獲得 1 顆亮眼星星！
+      </p>
+      <div class="celebration-stars-summary" id="celebrationStarsSummary">
+        ⭐ 本週已累積 1 顆星星
+      </div>
+      <button type="button" class="btn btn-primary btn-lg celebration-btn" id="closeCelebrationBtn">
+        太棒了！收下星星 ⭐
+      </button>
+    </div>
+  </div>
+
+  <!-- 非侵入式 Toast 容器 -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- 透過 CDN 引入 Chart.js 與 SheetJS（免建置工具） -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
+  <!-- 依序載入核心模組（相對路徑 ./ 相容 GitHub Pages 子目錄與 file://） -->
+  <script src="./js/storage.js"></script>
+  <script src="./js/timer.js"></script>
+  <script src="./js/backup.js"></script>
+  <script src="./js/charts.js"></script>
+  <script src="./js/summaryCard.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

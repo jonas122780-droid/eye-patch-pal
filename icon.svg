@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="亮眼小隊圖示">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFDF8" />
+      <stop offset="100%" stop-color="#FCEFD4" />
+    </linearGradient>
+    <linearGradient id="leftLens" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6AA8EE" />
+      <stop offset="100%" stop-color="#4A90E2" />
+    </linearGradient>
+    <linearGradient id="rightLens" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFD166" />
+      <stop offset="100%" stop-color="#F5A623" />
+    </linearGradient>
+  </defs>
+
+  <!-- 圓角護眼暖色背景 -->
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bgGrad)" stroke="#F3D9A4" stroke-width="12" />
+
+  <!-- 上方閃亮星星 -->
+  <path d="M256 76 L271 114 L312 117 L280 142 L290 182 L256 160 L222 182 L232 142 L200 117 L241 114 Z"
+        fill="#FFD147" stroke="#E08E0B" stroke-width="8" stroke-linejoin="round" />
+
+  <!-- 鏡腳與鼻樑 -->
+  <path d="M46 278 L80 278" stroke="#5D554B" stroke-width="18" stroke-linecap="round" />
+  <path d="M432 278 L466 278" stroke="#5D554B" stroke-width="18" stroke-linecap="round" />
+  <path d="M234 282 C246 258, 266 258, 278 282" stroke="#5D554B" stroke-width="18" stroke-linecap="round" fill="none" />
+
+  <!-- 左鏡片（柔和藍） -->
+  <rect x="78" y="218" width="156" height="132" rx="46" fill="url(#leftLens)" stroke="#2F6DB8" stroke-width="14" />
+  <circle cx="156" cy="284" r="34" fill="#FFFFFF" />
+  <circle cx="156" cy="284" r="16" fill="#2D2A26" />
+  <circle cx="148" cy="275" r="6" fill="#FFFFFF" />
+
+  <!-- 右鏡片（暖橘） -->
+  <rect x="278" y="218" width="156" height="132" rx="46" fill="url(#rightLens)" stroke="#C97E0B" stroke-width="14" />
+  <circle cx="356" cy="284" r="34" fill="#FFFFFF" />
+  <circle cx="356" cy="284" r="16" fill="#2D2A26" />
+  <circle cx="348" cy="275" r="6" fill="#FFFFFF" />
+
+  <!-- 微笑嘴角 -->
+  <path d="M214 396 Q256 432 298 396" stroke="#5D554B" stroke-width="14" stroke-linecap="round" fill="none" />
+</svg>

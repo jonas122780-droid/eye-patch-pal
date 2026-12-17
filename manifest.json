@@ -1,0 +1,20 @@
+{
+  "name": "亮眼小隊 — 兒童視力矯正與雙眼遮蓋紀錄",
+  "short_name": "亮眼小隊",
+  "description": "專供父母雙裝置使用的兒童弱視遮眼治療計時、眼科回診追蹤與醫師 10 秒簡報 PWA。",
+  "lang": "zh-Hant-TW",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF8F5",
+  "theme_color": "#FAF8F5",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

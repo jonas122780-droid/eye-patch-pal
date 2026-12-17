@@ -1,0 +1,5 @@
+# 排除敏感設定與開發草稿（不推送至公開 GitHub 儲存庫）
+gas/
+SPEC.md
+.DS_Store
+Thumbs.db
